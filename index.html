@@ -7,7 +7,7 @@
   --teal:#0B4F4A; --teal-2:#0E6B63; --teal-soft:#E3EDEB;
   --gold:#C9A227; --gold-soft:#F5EBCB;
   --paper:#F7F4EC; --card:#FFFFFF; --ink:#16211F; --muted:#6B7B78;
-  --line:#DCD7C9; --red:#9B3B2E;
+  --line:#DCD7C9; --red:#9B3B2E; --green:#1F6B4A;
 }
 *{box-sizing:border-box;font-family:var(--font)}
 body{margin:0;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.45}
@@ -72,7 +72,6 @@ button.gh:hover{border-color:var(--teal-2);background:#FBFAF6}
 .ledger .li span:last-child{white-space:nowrap;font-weight:600}
 .ledger .tot{display:flex;justify-content:space-between;padding:8px 0 0;margin-top:5px;
   border-top:2px solid var(--ink);font-weight:700;font-size:14px}
-.sub{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);font-weight:600}
 
 table{width:100%;border-collapse:collapse;font-size:11.5px}
 th{text-align:left;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);
@@ -102,6 +101,12 @@ tr:hover td{background:#FBFAF6}
 .note{background:var(--gold-soft);border-left:3px solid var(--gold);padding:9px 11px;font-size:11.5px;margin:12px 0}
 .empty{text-align:center;color:var(--muted);padding:18px 10px;font-size:12px}
 .hide{display:none}
+.missing{background:#FBEDEA;border-left:3px solid var(--red);color:#7A2E23;font-size:11.5px;
+  padding:8px 10px;margin:-4px 0 10px;border-radius:2px}
+.missing b{display:block;font-size:10px;letter-spacing:.9px;text-transform:uppercase;margin-bottom:3px}
+.missing ul{margin:0;padding-left:16px}
+.bad{border-color:var(--red) !important;background:#FFF7F5 !important}
+.badbox{outline:2px solid var(--red);outline-offset:2px;border-radius:2px}
 
 details.hr{background:#fff;border:1px solid var(--line);border-radius:3px;padding:10px 16px;margin-top:6px}
 details.hr>summary{cursor:pointer;font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;
@@ -113,6 +118,9 @@ details.hr[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px;
 @media(max-width:840px){.hrgrid{grid-template-columns:1fr}}
 .hrh{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal);
   margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-weight:700}
+.stat{font-size:11px;font-weight:600;padding:6px 9px;border-radius:2px;margin-bottom:10px}
+.stat.ok{background:#E7F1EC;color:var(--green);border-left:3px solid var(--green)}
+.stat.bad{background:#F7E9E6;color:var(--red);border-left:3px solid var(--red)}
 </style>
 
 <header>
@@ -187,30 +195,42 @@ details.hr[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px;
         </div>
       </div>
 
-      <button class="add" id="btnAdd" disabled>+ Tambah Sesi &amp; Isi Seterusnya</button>
+      <button class="add" id="btnAdd">+ Tambah Sesi &amp; Isi Seterusnya</button>
+      <div id="missing" class="missing hide"></div>
 
       <div class="card">
         <h2>Senarai Sesi <span id="qCount" style="color:var(--muted)"></span></h2>
         <div id="qList"><div class="empty">Belum ada sesi ditambah.</div></div>
       </div>
 
-      <button class="go" id="btnFinish" disabled>Selesai — Semak &amp; Hantar</button>
-      <p class="mini" style="text-align:center">Tambah semua latihan hari ini dahulu. Jumlah keluar sebelum hantar.</p>
+      <button class="go" id="btnFinish">Selesai — Semak &amp; Hantar</button>
+      <p class="mini" style="text-align:center">Tambah semua latihan hari ini dahulu. Jumlah keluar sebelum hantar.<br>
+      <b style="color:var(--teal)">Log ini akan diterima oleh HR.</b></p>
     </div>
   </div>
 
   <details class="hr">
     <summary>⚙ HR sahaja — Kadar Kos &amp; Rekod Semua Staf</summary>
+    <div id="storeStat" class="stat ok">Menyemak simpanan…</div>
     <div class="hrgrid">
       <div>
         <div class="hrh">Kadar Kos Penyampai (RM / jam)</div>
         <div id="rateEdit"></div>
-        <button class="gh" id="saveRates" style="margin-top:8px">Simpan kadar</button>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button class="gh" id="saveRates">Simpan kadar</button>
+          <button class="gh" id="resetRates">Set semula 0</button>
+        </div>
+        <div id="rateMsg" class="mini"></div>
       </div>
       <div>
         <div class="hrh">Jumlah Kos Latihan Mengikut Staf</div>
         <table id="tStaff"><tbody></tbody></table>
-        <button class="gh" id="btnExport" style="margin-top:10px">Salin semua data (CSV)</button>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="gh" id="btnExport">Salin data (CSV)</button>
+          <button class="gh" id="btnBackup">Muat turun sandaran</button>
+          <button class="gh" id="btnRestore">Pulih sandaran</button>
+        </div>
+        <input type="file" id="fileRestore" accept="application/json" class="hide">
       </div>
     </div>
     <div class="hrh" style="margin-top:18px">Semua Log</div>
@@ -218,7 +238,7 @@ details.hr[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px;
       <table id="tLogs">
         <thead><tr>
           <th>Tarikh</th><th>Nama</th><th>Topik / Cara Apply</th><th>Jenis</th><th>Penyampai</th>
-          <th class="num">Durasi</th><th class="num">Kos (RM)</th><th></th>
+          <th class="num">Durasi</th><th class="num">Kadar</th><th class="num">Kos (RM)</th><th></th>
         </tr></thead>
         <tbody></tbody>
       </table>
@@ -232,201 +252,362 @@ details.hr[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px;
       <div class="k" id="mKicker">Jumlah Kos Latihan</div>
       <div class="t" id="mTitle">Semakan sebelum hantar</div>
     </div>
-
     <div class="body" id="mConfirm">
       <div id="mList" class="ledger"></div>
       <div class="note">
         Latihan hari ini bernilai <b id="mBatch">RM 0</b> yang dilaburkan oleh IKONIK ke atas anda.<br>
         Jumlah kos latihan ke atas anda setakat ini: <b id="mCum">RM 0</b> (<span id="mCumH">0 jam</span>).
       </div>
+      <p class="mini" style="margin:0 0 10px"><b style="color:var(--teal)">Setelah dihantar, log ini akan diterima oleh HR
+      dan direkodkan sebagai jumlah kos latihan ke atas anda.</b></p>
       <div style="display:flex;gap:8px">
         <button class="gh" id="mBack" style="flex:0 0 auto">Kembali</button>
         <button class="go" id="mSubmit" style="flex:1">Hantar</button>
       </div>
     </div>
-
     <div class="body hide" id="mDone">
       <div class="note" style="margin-top:0">
-        <b id="dN">0</b> sesi telah dihantar · <b id="dBatch">RM 0</b><br>
+        <b id="dN">0</b> sesi telah dihantar kepada HR · <b id="dBatch">RM 0</b><br>
         Jumlah kos latihan ke atas anda setakat ini: <b id="dCum">RM 0</b> (<span id="dCumH">0 jam</span>).
       </div>
-      <button class="go" id="dClose">Tutup</button>
+      <div id="dWarn" class="mini"></div>
+      <button class="gh" id="dCsv" style="width:100%;margin-top:10px;padding:10px">Muat turun salinan (CSV) untuk HR</button>
+      <button class="go" id="dClose" style="margin-top:8px">Tutup</button>
     </div>
   </div>
 </div>
 
 <script>
-const JENIS=[
+var JENIS=[
  {k:"ON-THE-JOB",d:"Training melibatkan tugasan rutin / hakiki"},
  {k:"MULTI-DEPT EXPOSURE / PROJECT",d:"Training melibatkan projek khas / pendedahan baru"},
  {k:"COACHING (PROFESSIONAL)",d:"Sesi bersama Tuan Addaem — untuk pembangunan karier"},
  {k:"COACHING (PERSONAL)",d:"Sesi bersama Tuan Addaem — untuk pembangunan peribadi"},
  {k:"GENERAL",d:"Training/Pengisian umum — untuk semua jabatan / staf"}
 ];
-const PENYAMPAI=["TUAN ADDAEM","DR ANIAH","MS LOO ANN","PROF MUHAYA","SENIOR JABATAN SENDIRI/LAIN",
+var PENYAMPAI=["TUAN ADDAEM","DR ANIAH","MS LOO ANN","PROF MUHAYA","SENIOR JABATAN SENDIRI/LAIN",
  "RAKAN SEKERJA","HR","INTERNAL AUDITOR","SUPPLIER / PIHAK LUAR","DR SHENEE",
  "DR PUNITHA / DR RAFIDAH / LOCUM DR"];
-// KADAR PLACEHOLDER — HR mesti tetapkan nilai sebenar sebelum guna.
-const DEF_RATES={"TUAN ADDAEM":600,"DR ANIAH":500,"MS LOO ANN":450,"PROF MUHAYA":3000,
- "SENIOR JABATAN SENDIRI/LAIN":80,"RAKAN SEKERJA":50,"HR":90,"INTERNAL AUDITOR":150,
- "SUPPLIER / PIHAK LUAR":800,"DR SHENEE":400,"DR PUNITHA / DR RAFIDAH / LOCUM DR":350};
-const DURASI=[{k:"15 MIN +/-",m:15},{k:"30 MIN",m:30},{k:"1 JAM",m:60},{k:"2 JAM",m:120},
+/* KADAR RASMI IKONIK — ditetapkan oleh HR (RM / jam) */
+var DEF_RATES={"TUAN ADDAEM":422,"DR ANIAH":422,"MS LOO ANN":422,"PROF MUHAYA":422,
+ "SENIOR JABATAN SENDIRI/LAIN":100,"RAKAN SEKERJA":100,"HR":100,"INTERNAL AUDITOR":100,
+ "SUPPLIER / PIHAK LUAR":100,"DR SHENEE":100,"DR PUNITHA / DR RAFIDAH / LOCUM DR":100};
+var DURASI=[{k:"15 MIN +/-",m:15},{k:"30 MIN",m:30},{k:"1 JAM",m:60},{k:"2 JAM",m:120},
  {k:"3 JAM",m:180},{k:"4 JAM",m:240},{k:"1 HARI (8 JAM)",m:480}];
+var KEY="ikonik-training-v2";
 
-let DB={rates:{...DEF_RATES},logs:[]};
-let queue=[];                       // sesi belum dihantar
-let sel={jenis:null,penyampai:null,dur:null};
-const $=id=>document.getElementById(id);
-const rm=n=>"RM "+Math.round(n).toLocaleString("en-MY");
-const slug=s=>s.trim().toLowerCase().replace(/\s+/g," ");
-const esc=s=>String(s??"").replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+/* ================= SAMBUNGAN GOOGLE SHEET =================
+   Tampal URL Apps Script Web App di antara tanda petik di bawah.
+   Kosong = log hanya tinggal dalam pelayar ini dan HR TIDAK menerimanya. */
+var ENDPOINT="";
+/* ========================================================== */
 
-async function load(){
-  try{const r=await window.storage.get("ikonik-training");if(r&&r.value){const d=JSON.parse(r.value);
-    DB.rates={...DEF_RATES,...(d.rates||{})};DB.logs=d.logs||[];}}catch(e){}
+var DB={rates:Object.assign({},DEF_RATES),logs:[]};
+var queue=[];
+var sel={jenis:null,penyampai:null,dur:null};
+var STORE_OK=false;
+var lastBatch=[];
+
+function $(id){return document.getElementById(id);}
+function rm(n){return "RM "+Math.round(n||0).toLocaleString("en-MY");}
+function slug(s){return String(s||"").trim().toLowerCase().replace(/\s+/g," ");}
+function esc(s){return String(s==null?"":s).replace(/[<>&]/g,function(c){
+  return {"<":"&lt;",">":"&gt;","&":"&amp;"}[c];});}
+
+/* ---------- hantar ke Google Sheet ---------- */
+async function sendToSheet(rows){
+  if(!ENDPOINT)return "off";
+  try{
+    await fetch(ENDPOINT,{method:"POST",mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({source:"log-latihan-harian",logs:rows})});
+    return "sent";
+  }catch(e){return "fail";}
 }
-async function save(){
-  try{await window.storage.set("ikonik-training",JSON.stringify(DB));return true;}
-  catch(e){alert("Data tidak dapat disimpan. Cuba hantar sekali lagi.");return false;}
+
+/* ---------- storage layer ---------- */
+function hasStore(){return typeof window!=="undefined"&&window.storage&&typeof window.storage.set==="function";}
+async function loadDB(){
+  if(!hasStore()){STORE_OK=false;return;}
+  try{
+    var r=await window.storage.get(KEY);
+    STORE_OK=true;
+    if(r&&r.value){
+      var d=JSON.parse(r.value);
+      DB.rates=Object.assign({},DEF_RATES,d.rates||{});
+      DB.logs=Array.isArray(d.logs)?d.logs:[];
+    }
+  }catch(e){
+    // kunci belum wujud = normal; uji tulis untuk sahkan simpanan hidup
+    try{await window.storage.set(KEY,JSON.stringify(DB));STORE_OK=true;}
+    catch(e2){STORE_OK=false;}
+  }
+}
+async function saveDB(){
+  if(!hasStore()){STORE_OK=false;return false;}
+  try{await window.storage.set(KEY,JSON.stringify(DB));STORE_OK=true;return true;}
+  catch(e){STORE_OK=false;showStore();return false;}
+}
+function showStore(){
+  var el=$("storeStat");
+  if(STORE_OK){el.className="stat ok";
+    el.textContent="Simpanan aktif — kadar dan log kekal selepas tutup tetingkap.";}
+  else{el.className="stat bad";
+    el.textContent="Simpanan TIDAK aktif dalam paparan ini. Kadar dan log hanya wujud selama tetingkap dibuka. Guna Muat turun sandaran sebelum tutup.";}
 }
 
+/* ---------- build ---------- */
 function build(){
-  $("jenisBox").innerHTML=JENIS.map((j,i)=>
-    `<label class="opt" data-j="${i}"><input type="radio" name="jenis" value="${i}">
-     <span><b>${j.k}</b><em>${j.d}</em></span></label>`).join("");
-  $("penyampaiBox").innerHTML=PENYAMPAI.map((p,i)=>
-    `<label class="opt" data-p="${i}"><input type="radio" name="pen" value="${i}">
-     <span><b>${p}</b></span></label>`).join("");
-  $("durBox").innerHTML=DURASI.map((d,i)=>`<button class="chip" data-d="${i}">${d.k}</button>`).join("");
-  $("rateEdit").innerHTML=PENYAMPAI.map(p=>
-    `<div class="rrow"><div>${p}</div><input type="number" min="0" step="10" data-r="${p}" value="${DB.rates[p]}"></div>`).join("");
-
-  $("jenisBox").onclick=e=>{const l=e.target.closest(".opt");if(!l)return;
-    sel.jenis=+l.dataset.j;mark("jenisBox",l);calc();};
-  $("penyampaiBox").onclick=e=>{const l=e.target.closest(".opt");if(!l)return;
-    sel.penyampai=+l.dataset.p;mark("penyampaiBox",l);calc();};
-  $("durBox").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;
-    sel.dur=+b.dataset.d;[...$("durBox").children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");calc();};
-  ["fDate","fName","fDept","fTopic","fApply"].forEach(id=>$(id).oninput=calc);
-  $("saveRates").onclick=async()=>{
-    document.querySelectorAll("[data-r]").forEach(i=>DB.rates[i.dataset.r]=+i.value||0);
-    queue.forEach(q=>{q.rate=DB.rates[q.pen];q.cost=+(q.rate*q.hrs).toFixed(2);});
-    await save();calc();renderQ();renderHR();
-    $("saveRates").textContent="Kadar disimpan ✓";
-    setTimeout(()=>$("saveRates").textContent="Simpan kadar",1800);
-  };
+  $("jenisBox").innerHTML=JENIS.map(function(j,i){
+    return '<label class="opt" data-j="'+i+'"><input type="radio" name="jenis"><span><b>'+j.k+'</b><em>'+j.d+'</em></span></label>';}).join("");
+  $("penyampaiBox").innerHTML=PENYAMPAI.map(function(p,i){
+    return '<label class="opt" data-p="'+i+'"><input type="radio" name="pen"><span><b>'+p+'</b></span></label>';}).join("");
+  $("durBox").innerHTML=DURASI.map(function(d,i){
+    return '<button class="chip" data-d="'+i+'">'+d.k+'</button>';}).join("");
+  paintRates();
   $("fDate").value=new Date().toISOString().slice(0,10);
-}
-function mark(box,l){[...$(box).children].forEach(c=>c.classList.remove("sel"));l.classList.add("sel");
-  l.querySelector("input").checked=true;}
 
+  $("jenisBox").onclick=function(e){var l=e.target.closest(".opt");if(!l)return;
+    sel.jenis=+l.dataset.j;mark("jenisBox",l);calc();};
+  $("penyampaiBox").onclick=function(e){var l=e.target.closest(".opt");if(!l)return;
+    sel.penyampai=+l.dataset.p;mark("penyampaiBox",l);calc();};
+  $("durBox").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;
+    sel.dur=+b.dataset.d;
+    Array.prototype.forEach.call($("durBox").children,function(c){c.classList.remove("sel");});
+    b.classList.add("sel");calc();};
+  ["fDate","fName","fDept","fTopic","fApply"].forEach(function(id){$(id).oninput=calc;});
+  $("fDept").onchange=calc;
+}
+function paintRates(){
+  $("rateEdit").innerHTML=PENYAMPAI.map(function(p){
+    return '<div class="rrow"><div>'+p+'</div><input type="number" min="0" step="10" data-r="'+p+'" value="'+(DB.rates[p]||0)+'"></div>';}).join("");
+}
+function mark(box,l){
+  Array.prototype.forEach.call($(box).children,function(c){c.classList.remove("sel");});
+  l.classList.add("sel");l.querySelector("input").checked=true;
+}
+
+/* ---------- kira ---------- */
 function cost(){
   if(sel.penyampai===null||sel.dur===null)return null;
-  const p=PENYAMPAI[sel.penyampai],hrs=DURASI[sel.dur].m/60;
-  return{p,hrs,rate:DB.rates[p],total:DB.rates[p]*hrs};
+  var p=PENYAMPAI[sel.penyampai],hrs=DURASI[sel.dur].m/60,rate=DB.rates[p]||0;
+  return{pen:p,hrs:hrs,rate:rate,total:rate*hrs};
 }
-function mine(name){const s=slug(name||"");return s?DB.logs.filter(l=>slug(l.name)===s):[];}
-function sum(ls){return ls.reduce((a,l)=>({c:a.c+(l.cost??l.total),h:a.h+l.hrs}),{c:0,h:0});}
-function ready(){return !!($("fDate").value&&$("fName").value.trim()&&$("fTopic").value.trim()
-  &&sel.jenis!==null&&cost()&&$("fApply").value.trim().length>=15);}
-
+function mine(name){var s=slug(name);if(!s)return [];
+  return DB.logs.filter(function(l){return slug(l.name)===s;});}
+function sum(ls){return ls.reduce(function(a,l){return{c:a.c+(+l.cost||0),h:a.h+(+l.hrs||0)};},{c:0,h:0});}
+function ready(){
+  return !!($("fDate").value&&$("fName").value.trim()&&$("fTopic").value.trim()
+    &&sel.jenis!==null&&sel.penyampai!==null&&sel.dur!==null
+    &&$("fApply").value.trim().length>=15);
+}
+function whatsMissing(){
+  var m=[],a=$("fApply").value.trim();
+  if(!$("fDate").value)m.push({t:"Tarikh",el:"fDate"});
+  if(!$("fName").value.trim())m.push({t:"Nama Staf",el:"fName"});
+  if(!$("fTopic").value.trim())m.push({t:"Topik / Tajuk Latihan",el:"fTopic"});
+  if(sel.jenis===null)m.push({t:"Jenis",el:"jenisBox"});
+  if(sel.penyampai===null)m.push({t:"Penyampai",el:"penyampaiBox"});
+  if(sel.dur===null)m.push({t:"Durasi",el:"durBox"});
+  if(a.length<15)m.push({t:"Cara Saya Apply — perlu sekurang-kurangnya 15 aksara"
+    +(a.length?" (ada "+a.length+")":""),el:"fApply"});
+  return m;
+}
+function showMissing(){
+  var m=whatsMissing(),box=$("missing");
+  if(!m.length||!touched){box.className="missing hide";return;}
+  box.className="missing";
+  box.innerHTML="<b>Belum lengkap — "+m.length+" perkara</b><ul>"
+    +m.map(function(x){return "<li>"+x.t+"</li>";}).join("")+"</ul>";
+}
+function flagFields(){
+  ["fDate","fName","fTopic","fApply"].forEach(function(id){$(id).classList.remove("bad");});
+  ["jenisBox","penyampaiBox","durBox"].forEach(function(id){$(id).classList.remove("badbox");});
+  var m=whatsMissing();
+  m.forEach(function(x){
+    var e=$(x.el);
+    e.classList.add(e.tagName==="DIV"?"badbox":"bad");
+  });
+  if(m.length){var f=$(m[0].el);f.scrollIntoView({behavior:"smooth",block:"center"});
+    if(f.tagName!=="DIV")f.focus();}
+}
+var touched=false;
 function calc(){
-  const c=cost(),ls=mine($("fName").value),prev=sum(ls),q=sum(queue);
+  var c=cost(),ls=mine($("fName").value),prev=sum(ls),q=sum(queue);
   $("hTotal").textContent=rm(prev.c);
-  $("hMeta").textContent=`${ls.length} sesi · ${prev.h.toFixed(1)} jam`;
+  $("hMeta").textContent=ls.length+" sesi · "+prev.h.toFixed(1)+" jam";
   $("liveCost").textContent=c?rm(c.total):"RM 0";
   $("liveBatch").textContent=rm(q.c);
-  $("btnAdd").disabled=!ready();
-  $("btnFinish").disabled=!(queue.length||ready());
+  if(ready()){
+    ["fDate","fName","fTopic","fApply"].forEach(function(id){$(id).classList.remove("bad");});
+    ["jenisBox","penyampaiBox","durBox"].forEach(function(id){$(id).classList.remove("badbox");});
+  }
+  showMissing();
 }
 
-$("btnAdd").onclick=()=>{
-  const c=cost();
+/* ---------- senarai sesi ---------- */
+$("btnAdd").onclick=function(){
+  if(!ready()){touched=true;showMissing();flagFields();return;}
+  var c=cost();
   queue.push({date:$("fDate").value,name:$("fName").value.trim(),dept:$("fDept").value,
-    topic:$("fTopic").value.trim(),jenis:JENIS[sel.jenis].k,pen:c.p,mins:DURASI[sel.dur].m,
+    topic:$("fTopic").value.trim(),jenis:JENIS[sel.jenis].k,pen:c.pen,mins:DURASI[sel.dur].m,
     hrs:c.hrs,rate:c.rate,cost:+c.total.toFixed(2),apply:$("fApply").value.trim()});
-  clearSession();renderQ();calc();
-  $("fTopic").focus();
+  clearSession();renderQ();calc();$("fTopic").focus();
 };
 function clearSession(){
   $("fTopic").value="";$("fApply").value="";
   sel.jenis=null;sel.penyampai=null;sel.dur=null;
-  document.querySelectorAll(".opt,.chip").forEach(e=>e.classList.remove("sel"));
-  document.querySelectorAll("input[type=radio]").forEach(r=>r.checked=false);
+  Array.prototype.forEach.call(document.querySelectorAll(".opt,.chip"),function(e){e.classList.remove("sel");});
+  Array.prototype.forEach.call(document.querySelectorAll("input[type=radio]"),function(r){r.checked=false;});
 }
 function renderQ(){
-  const s=sum(queue);
-  $("qCount").textContent=queue.length?`— ${queue.length} sesi · ${rm(s.c)}`:"";
-  $("qList").innerHTML=queue.length?queue.map((q,i)=>
-    `<div class="qi"><span><b>${i+1}. ${esc(q.topic)}</b>
-      <em>${esc(q.pen)} · ${q.mins} min · ${esc(q.jenis)}</em>
-      <em>→ ${esc(q.apply)}</em></span>
-     <span class="rt">${rm(q.cost)}<button class="gh" data-q="${i}" style="padding:1px 6px">✕</button></span></div>`).join("")
+  var s=sum(queue);
+  $("qCount").textContent=queue.length?"— "+queue.length+" sesi · "+rm(s.c):"";
+  $("qList").innerHTML=queue.length?queue.map(function(q,i){
+    return '<div class="qi"><span><b>'+(i+1)+". "+esc(q.topic)+'</b><em>'+esc(q.pen)+" · "+q.mins+" min · "+esc(q.jenis)+'</em><em>→ '+esc(q.apply)+'</em></span>'+
+      '<span class="rt">'+rm(q.cost)+'<button class="gh" data-q="'+i+'" style="padding:1px 6px">✕</button></span></div>';}).join("")
     :'<div class="empty">Belum ada sesi ditambah.</div>';
 }
-$("qList").onclick=e=>{const b=e.target.closest("[data-q]");if(!b)return;
+$("qList").onclick=function(e){var b=e.target.closest("[data-q]");if(!b)return;
   queue.splice(+b.dataset.q,1);renderQ();calc();};
 
-$("btnFinish").onclick=()=>{
-  if(ready())$("btnAdd").click();
+/* ---------- hantar ---------- */
+$("btnFinish").onclick=function(){
+  if(ready())$("btnAdd").onclick();
+  else if(!queue.length){touched=true;showMissing();flagFields();return;}
   if(!queue.length)return;
-  const q=sum(queue),prev=sum(mine($("fName").value));
+  var q=sum(queue),prev=sum(mine($("fName").value));
   $("mKicker").textContent="Jumlah Kos Latihan";
   $("mTitle").textContent=$("fName").value.trim()+" · "+$("fDate").value;
-  $("mList").innerHTML=queue.map((x,i)=>
-    `<div class="li"><span>${i+1}. ${esc(x.topic)} — ${esc(x.pen)}, ${x.mins} min</span><span>${rm(x.cost)}</span></div>`).join("")
-    +`<div class="tot"><span>Jumlah kos latihan hari ini</span><span>${rm(q.c)}</span></div>`;
+  $("mList").innerHTML=queue.map(function(x,i){
+    return '<div class="li"><span>'+(i+1)+". "+esc(x.topic)+" — "+esc(x.pen)+", "+x.mins+' min</span><span>'+rm(x.cost)+'</span></div>';}).join("")
+    +'<div class="tot"><span>Jumlah kos latihan hari ini</span><span>'+rm(q.c)+'</span></div>';
   $("mBatch").textContent=rm(q.c);
   $("mCum").textContent=rm(prev.c+q.c);
   $("mCumH").textContent=(prev.h+q.h).toFixed(1)+" jam";
   $("mConfirm").classList.remove("hide");$("mDone").classList.add("hide");
   $("veil").classList.add("on");
 };
-$("mBack").onclick=()=>$("veil").classList.remove("on");
-$("mSubmit").onclick=async()=>{
-  const q=sum(queue),n=queue.length;
-  queue.forEach(x=>DB.logs.push({...x,ts:Date.now()+Math.random()}));
-  if(!await save())return;
+$("mBack").onclick=function(){$("veil").classList.remove("on");};
+$("mSubmit").onclick=async function(){
+  var q=sum(queue),n=queue.length,t=Date.now();
+  var batch=queue.map(function(x,i){return Object.assign({},x,{ts:t+i});});
+  batch.forEach(function(x){DB.logs.push(x);});
+  lastBatch=batch;
+  var ok=await saveDB();
+  var sent=await sendToSheet(batch);
   queue=[];
-  const all=sum(mine($("fName").value));
-  $("mKicker").textContent="Log Dihantar ✓";
+  var all=sum(mine($("fName").value));
+  $("mKicker").textContent="Log Dihantar";
   $("mTitle").textContent="Terima kasih";
   $("dN").textContent=n;$("dBatch").textContent=rm(q.c);
   $("dCum").textContent=rm(all.c);$("dCumH").textContent=all.h.toFixed(1)+" jam";
+  if(sent==="sent"){
+    $("dWarn").textContent="Log telah dihantar ke pangkalan data HR.";
+    $("dWarn").style.color="var(--teal)";
+  }else if(sent==="fail"){
+    $("dWarn").textContent="Amaran: sambungan ke HR gagal. Muat turun salinan di bawah dan hantar kepada HR.";
+    $("dWarn").style.color="var(--red)";
+  }else{
+    $("dWarn").textContent="Sambungan Google Sheet belum dipasang — HR belum menerima log ini secara automatik. Muat turun salinan di bawah dan hantar kepada HR."
+      +(ok?"":" Log juga tidak dapat disimpan dalam pelayar ini.");
+    $("dWarn").style.color="var(--red)";
+  }
   $("mConfirm").classList.add("hide");$("mDone").classList.remove("hide");
   clearSession();renderQ();calc();renderHR();
 };
-$("dClose").onclick=()=>$("veil").classList.remove("on");
+$("dCsv").onclick=function(){
+  var head="Tarikh,Nama,Jabatan,Topik,Jenis,Penyampai,Minit,Jam,Kadar RM sejam,Kos RM,Cara Apply";
+  var body=lastBatch.map(function(l){
+    return [l.date,l.name,l.dept,l.topic,l.jenis,l.pen,l.mins,l.hrs,l.rate,l.cost,l.apply]
+      .map(function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}).join(",");});
+  var blob=new Blob(["\ufeff"+[head].concat(body).join("\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="log-latihan-"+(lastBatch[0]?lastBatch[0].name.replace(/\s+/g,"-"):"staf")
+    +"-"+(lastBatch[0]?lastBatch[0].date:"")+".csv";
+  document.body.appendChild(a);a.click();a.remove();
+};
+$("dClose").onclick=function(){$("veil").classList.remove("on");};
 
+/* ---------- HR ---------- */
+$("saveRates").onclick=async function(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(i){
+    DB.rates[i.dataset.r]=+i.value||0;});
+  queue.forEach(function(q){q.rate=DB.rates[q.pen]||0;q.cost=+(q.rate*q.hrs).toFixed(2);});
+  var ok=await saveDB();
+  showStore();calc();renderQ();
+  $("rateMsg").textContent=ok?("Kadar disimpan pada "+new Date().toLocaleTimeString("en-GB")+". Log lama kekal pada kadar asal.")
+    :"GAGAL disimpan. Kadar hanya aktif selama tetingkap ini dibuka.";
+  $("rateMsg").style.color=ok?"var(--green)":"var(--red)";
+};
+$("resetRates").onclick=function(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(i){i.value=0;});
+  $("rateMsg").textContent="Semua medan ditetapkan 0. Tekan Simpan kadar untuk sahkan.";
+  $("rateMsg").style.color="var(--muted)";
+};
 function renderHR(){
-  const by={};
-  DB.logs.forEach(l=>{by[l.name]=by[l.name]||{c:0,h:0,n:0,dept:l.dept};
-    by[l.name].c+=l.cost;by[l.name].h+=l.hrs;by[l.name].n++;});
-  const rows=Object.entries(by).sort((a,b)=>b[1].c-a[1].c);
+  var by={};
+  DB.logs.forEach(function(l){
+    if(!by[l.name])by[l.name]={c:0,h:0,n:0,dept:l.dept};
+    by[l.name].c+=+l.cost||0;by[l.name].h+=+l.hrs||0;by[l.name].n++;});
+  var rows=Object.keys(by).map(function(k){return [k,by[k]];}).sort(function(a,b){return b[1].c-a[1].c;});
   $("tStaff").querySelector("tbody").innerHTML=rows.length?
-    `<tr><th>Nama</th><th>Jabatan</th><th class="num">Sesi</th><th class="num">Jam</th><th class="num">Kos (RM)</th></tr>`+
-    rows.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${esc(v.dept)||"—"}</td><td class="num">${v.n}</td>
-      <td class="num">${v.h.toFixed(1)}</td><td class="num">${Math.round(v.c).toLocaleString()}</td></tr>`).join("")
-    :`<tr><td class="empty">Tiada rekod.</td></tr>`;
-  const ls=[...DB.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
-  $("tLogs").querySelector("tbody").innerHTML=ls.length?ls.map(l=>
-    `<tr><td>${l.date}</td><td>${esc(l.name)}</td>
-     <td>${esc(l.topic)}<div class="mini">→ ${esc(l.apply)}</div></td>
-     <td><span class="tag">${esc(l.jenis.split(" ")[0])}</span></td><td>${esc(l.pen)}</td>
-     <td class="num">${l.mins}m</td><td class="num">${Math.round(l.cost).toLocaleString()}</td>
-     <td><button class="gh" data-del="${l.ts}" style="padding:2px 7px">✕</button></td></tr>`).join("")
-    :`<tr><td colspan="8" class="empty">Belum ada log.</td></tr>`;
+    '<tr><th>Nama</th><th>Jabatan</th><th class="num">Sesi</th><th class="num">Jam</th><th class="num">Kos (RM)</th></tr>'+
+    rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+(esc(r[1].dept)||"—")+'</td><td class="num">'+r[1].n+
+      '</td><td class="num">'+r[1].h.toFixed(1)+'</td><td class="num">'+Math.round(r[1].c).toLocaleString()+'</td></tr>';}).join("")
+    :'<tr><td class="empty">Tiada rekod.</td></tr>';
+  var ls=DB.logs.slice().sort(function(a,b){
+    return String(b.date).localeCompare(String(a.date))||(b.ts-a.ts);});
+  $("tLogs").querySelector("tbody").innerHTML=ls.length?ls.map(function(l){
+    return '<tr><td>'+esc(l.date)+'</td><td>'+esc(l.name)+'</td><td>'+esc(l.topic)+
+      '<div class="mini">→ '+esc(l.apply)+'</div></td><td><span class="tag">'+esc(String(l.jenis).split(" ")[0])+
+      '</span></td><td>'+esc(l.pen)+'</td><td class="num">'+l.mins+'m</td><td class="num">'+(l.rate||0)+
+      '</td><td class="num">'+Math.round(l.cost).toLocaleString()+
+      '</td><td><button class="gh" data-del="'+l.ts+'" style="padding:2px 7px">✕</button></td></tr>';}).join("")
+    :'<tr><td colspan="9" class="empty">Belum ada log.</td></tr>';
 }
-$("tLogs").onclick=async e=>{const b=e.target.closest("[data-del]");if(!b)return;
+$("tLogs").onclick=async function(e){
+  var b=e.target.closest("[data-del]");if(!b)return;
   if(!confirm("Padam log ini?"))return;
-  DB.logs=DB.logs.filter(l=>String(l.ts)!==b.dataset.del);await save();renderHR();calc();};
-$("btnExport").onclick=()=>{
-  const csv=["Tarikh,Nama,Jabatan,Topik,Jenis,Penyampai,Minit,Jam,Kadar RM sejam,Kos RM,Cara Apply"]
-    .concat(DB.logs.map(l=>[l.date,l.name,l.dept,l.topic,l.jenis,l.pen,l.mins,l.hrs,l.rate??"",l.cost,l.apply]
-      .map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","))).join("\n");
-  navigator.clipboard.writeText(csv).then(()=>{$("btnExport").textContent="Disalin ✓";
-    setTimeout(()=>$("btnExport").textContent="Salin semua data (CSV)",1800);});
+  DB.logs=DB.logs.filter(function(l){return String(l.ts)!==b.dataset.del;});
+  await saveDB();renderHR();calc();
+};
+$("btnExport").onclick=function(){
+  var head="Tarikh,Nama,Jabatan,Topik,Jenis,Penyampai,Minit,Jam,Kadar RM sejam,Kos RM,Cara Apply";
+  var body=DB.logs.map(function(l){
+    return [l.date,l.name,l.dept,l.topic,l.jenis,l.pen,l.mins,l.hrs,l.rate,l.cost,l.apply]
+      .map(function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}).join(",");});
+  var csv=[head].concat(body).join("\n");
+  navigator.clipboard.writeText(csv).then(function(){
+    $("btnExport").textContent="Disalin ✓";
+    setTimeout(function(){$("btnExport").textContent="Salin data (CSV)";},1800);});
+};
+$("btnBackup").onclick=function(){
+  var blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="log-latihan-ikonik-"+new Date().toISOString().slice(0,10)+".json";
+  a.click();URL.revokeObjectURL(a.href);
+};
+$("btnRestore").onclick=function(){$("fileRestore").click();};
+$("fileRestore").onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  var fr=new FileReader();
+  fr.onload=async function(){
+    try{
+      var d=JSON.parse(fr.result);
+      DB.rates=Object.assign({},DEF_RATES,d.rates||{});
+      DB.logs=Array.isArray(d.logs)?d.logs:[];
+      await saveDB();paintRates();renderHR();calc();showStore();
+      $("rateMsg").textContent="Sandaran dipulihkan.";$("rateMsg").style.color="var(--green)";
+    }catch(err){alert("Fail sandaran tidak sah.");}
+  };
+  fr.readAsText(f);e.target.value="";
 };
 
-(async()=>{await load();build();renderQ();calc();renderHR();})();
+/* ---------- mula ---------- */
+(async function(){
+  await loadDB();
+  build();showStore();renderQ();calc();renderHR();
+})();
 </script>
