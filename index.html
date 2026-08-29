@@ -1,0 +1,432 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log Latihan Harian — IKONIK</title>
+<style>
+:root{
+  --font:Aptos,"Aptos Display","Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;
+  --teal:#0B4F4A; --teal-2:#0E6B63; --teal-soft:#E3EDEB;
+  --gold:#C9A227; --gold-soft:#F5EBCB;
+  --paper:#F7F4EC; --card:#FFFFFF; --ink:#16211F; --muted:#6B7B78;
+  --line:#DCD7C9; --red:#9B3B2E;
+}
+*{box-sizing:border-box;font-family:var(--font)}
+body{margin:0;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px 60px}
+
+header{background:var(--teal);color:#fff;padding:14px 0 12px;margin-bottom:16px}
+header .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:0}
+.brand{font-size:28px;font-weight:700;line-height:1;letter-spacing:-.3px}
+.brand span{color:var(--gold)}
+.legal{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:#9EC4BF;margin-top:5px;font-weight:600}
+.hstat{font-size:11px;color:#B7D6D2;text-align:right}
+.hstat b{display:block;font-size:26px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.15}
+
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}
+@media(max-width:840px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal);margin:0 0 10px;
+  padding-bottom:6px;border-bottom:1px solid var(--line);font-weight:700}
+label.f{display:block;font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);
+  font-weight:600;margin:0 0 5px}
+.req{color:var(--red)}
+input[type=text],input[type=date],input[type=number],select,textarea{
+  width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:2px;background:#fff;
+  font-size:13px;color:var(--ink);resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border-color:var(--gold)}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+@media(max-width:600px){.row3{grid-template-columns:1fr}}
+
+.opts{display:grid;gap:5px}
+.opt{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:2px;
+  padding:7px 9px;cursor:pointer;background:#fff}
+.opt:hover{border-color:var(--teal-2);background:#FBFAF6}
+.opt input{margin:2px 0 0}
+.opt.sel{border-color:var(--teal);background:var(--teal-soft)}
+.opt b{font-size:12px;font-weight:600;display:block}
+.opt em{font-style:normal;color:var(--muted);font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:2px;padding:7px 11px;cursor:pointer;
+  font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.chip.sel{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+.live{background:var(--teal);color:#fff;border-radius:3px;padding:11px 14px;display:flex;
+  justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.live .lbl{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:#9EC4BF;font-weight:600}
+.live .val{font-size:26px;font-weight:700;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}
+
+button.go{width:100%;background:var(--gold);color:#2A2205;border:0;border-radius:2px;padding:12px;
+  font-size:13px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;cursor:pointer}
+button.go:hover{background:#B8931F}
+button.go:disabled{background:var(--line);color:#9A9584;cursor:not-allowed}
+button.add{width:100%;background:#fff;color:var(--teal);border:2px solid var(--teal);border-radius:2px;
+  padding:11px;font-size:12.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-bottom:10px}
+button.add:hover{background:var(--teal-soft)}
+button.add:disabled{border-color:var(--line);color:#9A9584;cursor:not-allowed;background:#fff}
+button.gh{background:none;border:1px solid var(--line);border-radius:2px;padding:7px 12px;font-size:11.5px;
+  font-weight:600;cursor:pointer;color:var(--teal)}
+button.gh:hover{border-color:var(--teal-2);background:#FBFAF6}
+
+.ledger{font-size:11.5px;font-variant-numeric:tabular-nums}
+.ledger .li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dotted var(--line)}
+.ledger .li span:first-child{color:var(--muted)}
+.ledger .li span:last-child{white-space:nowrap;font-weight:600}
+.ledger .tot{display:flex;justify-content:space-between;padding:8px 0 0;margin-top:5px;
+  border-top:2px solid var(--ink);font-weight:700;font-size:14px}
+.sub{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);
+  border-bottom:1px solid var(--line);padding:5px 6px;font-weight:600}
+td{padding:5px 6px;border-bottom:1px solid #EFEBE0;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:hover td{background:#FBFAF6}
+.tag{display:inline-block;font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;
+  background:var(--teal-soft);color:var(--teal);padding:2px 5px;border-radius:2px;font-weight:700}
+
+.qi{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dotted var(--line);font-size:11.5px}
+.qi b{font-weight:600;display:block}
+.qi em{font-style:normal;color:var(--muted);display:block;font-size:10.5px;margin-top:1px}
+.qi .rt{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.qi .rt button{display:block;margin:4px 0 0 auto}
+
+.veil{position:fixed;inset:0;background:rgba(11,79,74,.55);display:none;align-items:center;
+  justify-content:center;padding:16px;z-index:50;overflow:auto}
+.veil.on{display:flex}
+.modal{background:#fff;max-width:470px;width:100%;border-radius:3px;
+  box-shadow:0 18px 50px rgba(0,0,0,.3);max-height:94vh;overflow:auto}
+.modal .top{background:var(--teal);color:#fff;padding:13px 18px}
+.modal .top .k{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#9EC4BF;font-weight:600}
+.modal .top .t{font-size:20px;font-weight:700;margin-top:3px;line-height:1.25}
+.modal .body{padding:16px 18px}
+.mini{font-size:11px;color:var(--muted);margin:4px 0 0}
+.note{background:var(--gold-soft);border-left:3px solid var(--gold);padding:9px 11px;font-size:11.5px;margin:12px 0}
+.empty{text-align:center;color:var(--muted);padding:18px 10px;font-size:12px}
+.hide{display:none}
+
+details.hr{background:#fff;border:1px solid var(--line);border-radius:3px;padding:10px 16px;margin-top:6px}
+details.hr>summary{cursor:pointer;font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;
+  color:var(--teal);font-weight:700;list-style:none}
+details.hr>summary::-webkit-details-marker{display:none}
+details.hr[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.rrow{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;margin-bottom:5px;font-size:11.5px}
+.hrgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:840px){.hrgrid{grid-template-columns:1fr}}
+.hrh{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal);
+  margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-weight:700}
+</style>
+
+<header>
+  <div class="wrap">
+    <div>
+      <div class="brand">Log Latihan <span>Harian</span></div>
+      <div class="legal">IKONIK Eye Specialist &amp; General Health Centre Sdn Bhd</div>
+    </div>
+    <div class="hstat">
+      Jumlah kos latihan ke atas anda setakat ini
+      <b id="hTotal">RM 0</b>
+      <span id="hMeta">0 sesi · 0 jam</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Butiran Staf</h2>
+        <div class="row3" style="margin-bottom:0">
+          <div><label class="f">Tarikh <span class="req">*</span></label><input type="date" id="fDate"></div>
+          <div><label class="f">Nama Staf <span class="req">*</span></label><input type="text" id="fName" placeholder="Nama penuh" autocomplete="off"></div>
+          <div><label class="f">Jabatan</label>
+            <select id="fDept">
+              <option value="">— Pilih —</option>
+              <option>Nursing</option><option>Optometry</option><option>Front Desk</option>
+              <option>Marketing</option><option>Admin / Account</option><option>HR</option>
+              <option>Aesthetic / Beauty</option><option>Lain-lain</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Topik / Tajuk Latihan <span class="req">*</span></h2>
+        <input type="text" id="fTopic" placeholder="Cth: Cara handle patient complaint di kaunter">
+      </div>
+
+      <div class="card">
+        <h2>Jenis <span class="req">*</span></h2>
+        <div class="opts" id="jenisBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>Penyampai <span class="req">*</span></h2>
+        <div class="opts" id="penyampaiBox"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Durasi <span class="req">*</span></h2>
+        <div class="chips" id="durBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>Cara Saya Apply Dalam Kerja Harian <span class="req">*</span></h2>
+        <textarea id="fApply" rows="4" placeholder="Tulis tindakan khusus — apa yang saya buat lain mulai esok, di mana, dengan siapa. Bukan 'akan cuba improve'."></textarea>
+        <p class="mini">Minimum 15 aksara. Sesi tidak boleh ditambah tanpa bahagian ini.</p>
+      </div>
+
+      <div class="live">
+        <div>
+          <div class="lbl">Kos sesi ini</div>
+          <div class="val" id="liveCost">RM 0</div>
+        </div>
+        <div style="text-align:right">
+          <div class="lbl">Jumlah dalam senarai</div>
+          <div class="val" id="liveBatch">RM 0</div>
+        </div>
+      </div>
+
+      <button class="add" id="btnAdd" disabled>+ Tambah Sesi &amp; Isi Seterusnya</button>
+
+      <div class="card">
+        <h2>Senarai Sesi <span id="qCount" style="color:var(--muted)"></span></h2>
+        <div id="qList"><div class="empty">Belum ada sesi ditambah.</div></div>
+      </div>
+
+      <button class="go" id="btnFinish" disabled>Selesai — Semak &amp; Hantar</button>
+      <p class="mini" style="text-align:center">Tambah semua latihan hari ini dahulu. Jumlah keluar sebelum hantar.</p>
+    </div>
+  </div>
+
+  <details class="hr">
+    <summary>⚙ HR sahaja — Kadar Kos &amp; Rekod Semua Staf</summary>
+    <div class="hrgrid">
+      <div>
+        <div class="hrh">Kadar Kos Penyampai (RM / jam)</div>
+        <div id="rateEdit"></div>
+        <button class="gh" id="saveRates" style="margin-top:8px">Simpan kadar</button>
+      </div>
+      <div>
+        <div class="hrh">Jumlah Kos Latihan Mengikut Staf</div>
+        <table id="tStaff"><tbody></tbody></table>
+        <button class="gh" id="btnExport" style="margin-top:10px">Salin semua data (CSV)</button>
+      </div>
+    </div>
+    <div class="hrh" style="margin-top:18px">Semua Log</div>
+    <div style="overflow-x:auto">
+      <table id="tLogs">
+        <thead><tr>
+          <th>Tarikh</th><th>Nama</th><th>Topik / Cara Apply</th><th>Jenis</th><th>Penyampai</th>
+          <th class="num">Durasi</th><th class="num">Kos (RM)</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<div class="veil" id="veil">
+  <div class="modal">
+    <div class="top">
+      <div class="k" id="mKicker">Jumlah Kos Latihan</div>
+      <div class="t" id="mTitle">Semakan sebelum hantar</div>
+    </div>
+
+    <div class="body" id="mConfirm">
+      <div id="mList" class="ledger"></div>
+      <div class="note">
+        Latihan hari ini bernilai <b id="mBatch">RM 0</b> yang dilaburkan oleh IKONIK ke atas anda.<br>
+        Jumlah kos latihan ke atas anda setakat ini: <b id="mCum">RM 0</b> (<span id="mCumH">0 jam</span>).
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="gh" id="mBack" style="flex:0 0 auto">Kembali</button>
+        <button class="go" id="mSubmit" style="flex:1">Hantar</button>
+      </div>
+    </div>
+
+    <div class="body hide" id="mDone">
+      <div class="note" style="margin-top:0">
+        <b id="dN">0</b> sesi telah dihantar · <b id="dBatch">RM 0</b><br>
+        Jumlah kos latihan ke atas anda setakat ini: <b id="dCum">RM 0</b> (<span id="dCumH">0 jam</span>).
+      </div>
+      <button class="go" id="dClose">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const JENIS=[
+ {k:"ON-THE-JOB",d:"Training melibatkan tugasan rutin / hakiki"},
+ {k:"MULTI-DEPT EXPOSURE / PROJECT",d:"Training melibatkan projek khas / pendedahan baru"},
+ {k:"COACHING (PROFESSIONAL)",d:"Sesi bersama Tuan Addaem — untuk pembangunan karier"},
+ {k:"COACHING (PERSONAL)",d:"Sesi bersama Tuan Addaem — untuk pembangunan peribadi"},
+ {k:"GENERAL",d:"Training/Pengisian umum — untuk semua jabatan / staf"}
+];
+const PENYAMPAI=["TUAN ADDAEM","DR ANIAH","MS LOO ANN","PROF MUHAYA","SENIOR JABATAN SENDIRI/LAIN",
+ "RAKAN SEKERJA","HR","INTERNAL AUDITOR","SUPPLIER / PIHAK LUAR","DR SHENEE",
+ "DR PUNITHA / DR RAFIDAH / LOCUM DR"];
+// KADAR PLACEHOLDER — HR mesti tetapkan nilai sebenar sebelum guna.
+const DEF_RATES={"TUAN ADDAEM":600,"DR ANIAH":500,"MS LOO ANN":450,"PROF MUHAYA":3000,
+ "SENIOR JABATAN SENDIRI/LAIN":80,"RAKAN SEKERJA":50,"HR":90,"INTERNAL AUDITOR":150,
+ "SUPPLIER / PIHAK LUAR":800,"DR SHENEE":400,"DR PUNITHA / DR RAFIDAH / LOCUM DR":350};
+const DURASI=[{k:"15 MIN +/-",m:15},{k:"30 MIN",m:30},{k:"1 JAM",m:60},{k:"2 JAM",m:120},
+ {k:"3 JAM",m:180},{k:"4 JAM",m:240},{k:"1 HARI (8 JAM)",m:480}];
+
+let DB={rates:{...DEF_RATES},logs:[]};
+let queue=[];                       // sesi belum dihantar
+let sel={jenis:null,penyampai:null,dur:null};
+const $=id=>document.getElementById(id);
+const rm=n=>"RM "+Math.round(n).toLocaleString("en-MY");
+const slug=s=>s.trim().toLowerCase().replace(/\s+/g," ");
+const esc=s=>String(s??"").replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+
+async function load(){
+  try{const r=await window.storage.get("ikonik-training");if(r&&r.value){const d=JSON.parse(r.value);
+    DB.rates={...DEF_RATES,...(d.rates||{})};DB.logs=d.logs||[];}}catch(e){}
+}
+async function save(){
+  try{await window.storage.set("ikonik-training",JSON.stringify(DB));return true;}
+  catch(e){alert("Data tidak dapat disimpan. Cuba hantar sekali lagi.");return false;}
+}
+
+function build(){
+  $("jenisBox").innerHTML=JENIS.map((j,i)=>
+    `<label class="opt" data-j="${i}"><input type="radio" name="jenis" value="${i}">
+     <span><b>${j.k}</b><em>${j.d}</em></span></label>`).join("");
+  $("penyampaiBox").innerHTML=PENYAMPAI.map((p,i)=>
+    `<label class="opt" data-p="${i}"><input type="radio" name="pen" value="${i}">
+     <span><b>${p}</b></span></label>`).join("");
+  $("durBox").innerHTML=DURASI.map((d,i)=>`<button class="chip" data-d="${i}">${d.k}</button>`).join("");
+  $("rateEdit").innerHTML=PENYAMPAI.map(p=>
+    `<div class="rrow"><div>${p}</div><input type="number" min="0" step="10" data-r="${p}" value="${DB.rates[p]}"></div>`).join("");
+
+  $("jenisBox").onclick=e=>{const l=e.target.closest(".opt");if(!l)return;
+    sel.jenis=+l.dataset.j;mark("jenisBox",l);calc();};
+  $("penyampaiBox").onclick=e=>{const l=e.target.closest(".opt");if(!l)return;
+    sel.penyampai=+l.dataset.p;mark("penyampaiBox",l);calc();};
+  $("durBox").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;
+    sel.dur=+b.dataset.d;[...$("durBox").children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");calc();};
+  ["fDate","fName","fDept","fTopic","fApply"].forEach(id=>$(id).oninput=calc);
+  $("saveRates").onclick=async()=>{
+    document.querySelectorAll("[data-r]").forEach(i=>DB.rates[i.dataset.r]=+i.value||0);
+    queue.forEach(q=>{q.rate=DB.rates[q.pen];q.cost=+(q.rate*q.hrs).toFixed(2);});
+    await save();calc();renderQ();renderHR();
+    $("saveRates").textContent="Kadar disimpan ✓";
+    setTimeout(()=>$("saveRates").textContent="Simpan kadar",1800);
+  };
+  $("fDate").value=new Date().toISOString().slice(0,10);
+}
+function mark(box,l){[...$(box).children].forEach(c=>c.classList.remove("sel"));l.classList.add("sel");
+  l.querySelector("input").checked=true;}
+
+function cost(){
+  if(sel.penyampai===null||sel.dur===null)return null;
+  const p=PENYAMPAI[sel.penyampai],hrs=DURASI[sel.dur].m/60;
+  return{p,hrs,rate:DB.rates[p],total:DB.rates[p]*hrs};
+}
+function mine(name){const s=slug(name||"");return s?DB.logs.filter(l=>slug(l.name)===s):[];}
+function sum(ls){return ls.reduce((a,l)=>({c:a.c+(l.cost??l.total),h:a.h+l.hrs}),{c:0,h:0});}
+function ready(){return !!($("fDate").value&&$("fName").value.trim()&&$("fTopic").value.trim()
+  &&sel.jenis!==null&&cost()&&$("fApply").value.trim().length>=15);}
+
+function calc(){
+  const c=cost(),ls=mine($("fName").value),prev=sum(ls),q=sum(queue);
+  $("hTotal").textContent=rm(prev.c);
+  $("hMeta").textContent=`${ls.length} sesi · ${prev.h.toFixed(1)} jam`;
+  $("liveCost").textContent=c?rm(c.total):"RM 0";
+  $("liveBatch").textContent=rm(q.c);
+  $("btnAdd").disabled=!ready();
+  $("btnFinish").disabled=!(queue.length||ready());
+}
+
+$("btnAdd").onclick=()=>{
+  const c=cost();
+  queue.push({date:$("fDate").value,name:$("fName").value.trim(),dept:$("fDept").value,
+    topic:$("fTopic").value.trim(),jenis:JENIS[sel.jenis].k,pen:c.p,mins:DURASI[sel.dur].m,
+    hrs:c.hrs,rate:c.rate,cost:+c.total.toFixed(2),apply:$("fApply").value.trim()});
+  clearSession();renderQ();calc();
+  $("fTopic").focus();
+};
+function clearSession(){
+  $("fTopic").value="";$("fApply").value="";
+  sel.jenis=null;sel.penyampai=null;sel.dur=null;
+  document.querySelectorAll(".opt,.chip").forEach(e=>e.classList.remove("sel"));
+  document.querySelectorAll("input[type=radio]").forEach(r=>r.checked=false);
+}
+function renderQ(){
+  const s=sum(queue);
+  $("qCount").textContent=queue.length?`— ${queue.length} sesi · ${rm(s.c)}`:"";
+  $("qList").innerHTML=queue.length?queue.map((q,i)=>
+    `<div class="qi"><span><b>${i+1}. ${esc(q.topic)}</b>
+      <em>${esc(q.pen)} · ${q.mins} min · ${esc(q.jenis)}</em>
+      <em>→ ${esc(q.apply)}</em></span>
+     <span class="rt">${rm(q.cost)}<button class="gh" data-q="${i}" style="padding:1px 6px">✕</button></span></div>`).join("")
+    :'<div class="empty">Belum ada sesi ditambah.</div>';
+}
+$("qList").onclick=e=>{const b=e.target.closest("[data-q]");if(!b)return;
+  queue.splice(+b.dataset.q,1);renderQ();calc();};
+
+$("btnFinish").onclick=()=>{
+  if(ready())$("btnAdd").click();
+  if(!queue.length)return;
+  const q=sum(queue),prev=sum(mine($("fName").value));
+  $("mKicker").textContent="Jumlah Kos Latihan";
+  $("mTitle").textContent=$("fName").value.trim()+" · "+$("fDate").value;
+  $("mList").innerHTML=queue.map((x,i)=>
+    `<div class="li"><span>${i+1}. ${esc(x.topic)} — ${esc(x.pen)}, ${x.mins} min</span><span>${rm(x.cost)}</span></div>`).join("")
+    +`<div class="tot"><span>Jumlah kos latihan hari ini</span><span>${rm(q.c)}</span></div>`;
+  $("mBatch").textContent=rm(q.c);
+  $("mCum").textContent=rm(prev.c+q.c);
+  $("mCumH").textContent=(prev.h+q.h).toFixed(1)+" jam";
+  $("mConfirm").classList.remove("hide");$("mDone").classList.add("hide");
+  $("veil").classList.add("on");
+};
+$("mBack").onclick=()=>$("veil").classList.remove("on");
+$("mSubmit").onclick=async()=>{
+  const q=sum(queue),n=queue.length;
+  queue.forEach(x=>DB.logs.push({...x,ts:Date.now()+Math.random()}));
+  if(!await save())return;
+  queue=[];
+  const all=sum(mine($("fName").value));
+  $("mKicker").textContent="Log Dihantar ✓";
+  $("mTitle").textContent="Terima kasih";
+  $("dN").textContent=n;$("dBatch").textContent=rm(q.c);
+  $("dCum").textContent=rm(all.c);$("dCumH").textContent=all.h.toFixed(1)+" jam";
+  $("mConfirm").classList.add("hide");$("mDone").classList.remove("hide");
+  clearSession();renderQ();calc();renderHR();
+};
+$("dClose").onclick=()=>$("veil").classList.remove("on");
+
+function renderHR(){
+  const by={};
+  DB.logs.forEach(l=>{by[l.name]=by[l.name]||{c:0,h:0,n:0,dept:l.dept};
+    by[l.name].c+=l.cost;by[l.name].h+=l.hrs;by[l.name].n++;});
+  const rows=Object.entries(by).sort((a,b)=>b[1].c-a[1].c);
+  $("tStaff").querySelector("tbody").innerHTML=rows.length?
+    `<tr><th>Nama</th><th>Jabatan</th><th class="num">Sesi</th><th class="num">Jam</th><th class="num">Kos (RM)</th></tr>`+
+    rows.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${esc(v.dept)||"—"}</td><td class="num">${v.n}</td>
+      <td class="num">${v.h.toFixed(1)}</td><td class="num">${Math.round(v.c).toLocaleString()}</td></tr>`).join("")
+    :`<tr><td class="empty">Tiada rekod.</td></tr>`;
+  const ls=[...DB.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+  $("tLogs").querySelector("tbody").innerHTML=ls.length?ls.map(l=>
+    `<tr><td>${l.date}</td><td>${esc(l.name)}</td>
+     <td>${esc(l.topic)}<div class="mini">→ ${esc(l.apply)}</div></td>
+     <td><span class="tag">${esc(l.jenis.split(" ")[0])}</span></td><td>${esc(l.pen)}</td>
+     <td class="num">${l.mins}m</td><td class="num">${Math.round(l.cost).toLocaleString()}</td>
+     <td><button class="gh" data-del="${l.ts}" style="padding:2px 7px">✕</button></td></tr>`).join("")
+    :`<tr><td colspan="8" class="empty">Belum ada log.</td></tr>`;
+}
+$("tLogs").onclick=async e=>{const b=e.target.closest("[data-del]");if(!b)return;
+  if(!confirm("Padam log ini?"))return;
+  DB.logs=DB.logs.filter(l=>String(l.ts)!==b.dataset.del);await save();renderHR();calc();};
+$("btnExport").onclick=()=>{
+  const csv=["Tarikh,Nama,Jabatan,Topik,Jenis,Penyampai,Minit,Jam,Kadar RM sejam,Kos RM,Cara Apply"]
+    .concat(DB.logs.map(l=>[l.date,l.name,l.dept,l.topic,l.jenis,l.pen,l.mins,l.hrs,l.rate??"",l.cost,l.apply]
+      .map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","))).join("\n");
+  navigator.clipboard.writeText(csv).then(()=>{$("btnExport").textContent="Disalin ✓";
+    setTimeout(()=>$("btnExport").textContent="Salin semua data (CSV)",1800);});
+};
+
+(async()=>{await load();build();renderQ();calc();renderHR();})();
+</script>
