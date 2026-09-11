@@ -114,8 +114,6 @@ details.hr>summary{cursor:pointer;font-size:10.5px;letter-spacing:1.1px;text-tra
 details.hr>summary::-webkit-details-marker{display:none}
 details.hr[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
 .rrow{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;margin-bottom:5px;font-size:11.5px}
-.hrgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:840px){.hrgrid{grid-template-columns:1fr}}
 .hrh{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal);
   margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-weight:700}
 .stat{font-size:11px;font-weight:600;padding:6px 9px;border-radius:2px;margin-bottom:10px}
@@ -209,41 +207,6 @@ details.hr[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px;
     </div>
   </div>
 
-  <details class="hr">
-    <summary>⚙ HR sahaja — Kadar Kos &amp; Rekod Semua Staf</summary>
-    <div id="storeStat" class="stat ok">Menyemak simpanan…</div>
-    <div class="hrgrid">
-      <div>
-        <div class="hrh">Kadar Kos Penyampai (RM / jam)</div>
-        <div id="rateEdit"></div>
-        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-          <button class="gh" id="saveRates">Simpan kadar</button>
-          <button class="gh" id="resetRates">Set semula 0</button>
-        </div>
-        <div id="rateMsg" class="mini"></div>
-      </div>
-      <div>
-        <div class="hrh">Jumlah Kos Latihan Mengikut Staf</div>
-        <table id="tStaff"><tbody></tbody></table>
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-          <button class="gh" id="btnExport">Salin data (CSV)</button>
-          <button class="gh" id="btnBackup">Muat turun sandaran</button>
-          <button class="gh" id="btnRestore">Pulih sandaran</button>
-        </div>
-        <input type="file" id="fileRestore" accept="application/json" class="hide">
-      </div>
-    </div>
-    <div class="hrh" style="margin-top:18px">Semua Log</div>
-    <div style="overflow-x:auto">
-      <table id="tLogs">
-        <thead><tr>
-          <th>Tarikh</th><th>Nama</th><th>Topik / Cara Apply</th><th>Jenis</th><th>Penyampai</th>
-          <th class="num">Durasi</th><th class="num">Kadar</th><th class="num">Kos (RM)</th><th></th>
-        </tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </details>
 </div>
 
 <div class="veil" id="veil">
@@ -334,7 +297,6 @@ async function loadDB(){
     STORE_OK=true;
     if(r&&r.value){
       var d=JSON.parse(r.value);
-      DB.rates=Object.assign({},DEF_RATES,d.rates||{});
       DB.logs=Array.isArray(d.logs)?d.logs:[];
     }
   }catch(e){
@@ -346,14 +308,7 @@ async function loadDB(){
 async function saveDB(){
   if(!hasStore()){STORE_OK=false;return false;}
   try{await window.storage.set(KEY,JSON.stringify(DB));STORE_OK=true;return true;}
-  catch(e){STORE_OK=false;showStore();return false;}
-}
-function showStore(){
-  var el=$("storeStat");
-  if(STORE_OK){el.className="stat ok";
-    el.textContent="Simpanan aktif — kadar dan log kekal selepas tutup tetingkap.";}
-  else{el.className="stat bad";
-    el.textContent="Simpanan TIDAK aktif dalam paparan ini. Kadar dan log hanya wujud selama tetingkap dibuka. Guna Muat turun sandaran sebelum tutup.";}
+  catch(e){STORE_OK=false;return false;}
 }
 
 /* ---------- build ---------- */
@@ -364,7 +319,6 @@ function build(){
     return '<label class="opt" data-p="'+i+'"><input type="radio" name="pen"><span><b>'+p+'</b></span></label>';}).join("");
   $("durBox").innerHTML=DURASI.map(function(d,i){
     return '<button class="chip" data-d="'+i+'">'+d.k+'</button>';}).join("");
-  paintRates();
   $("fDate").value=new Date().toISOString().slice(0,10);
 
   $("jenisBox").onclick=function(e){var l=e.target.closest(".opt");if(!l)return;
@@ -377,10 +331,6 @@ function build(){
     b.classList.add("sel");calc();};
   ["fDate","fName","fDept","fTopic","fApply"].forEach(function(id){$(id).oninput=calc;});
   $("fDept").onchange=calc;
-}
-function paintRates(){
-  $("rateEdit").innerHTML=PENYAMPAI.map(function(p){
-    return '<div class="rrow"><div>'+p+'</div><input type="number" min="0" step="10" data-r="'+p+'" value="'+(DB.rates[p]||0)+'"></div>';}).join("");
 }
 function mark(box,l){
   Array.prototype.forEach.call($(box).children,function(c){c.classList.remove("sel");});
@@ -514,7 +464,7 @@ $("mSubmit").onclick=async function(){
     $("dWarn").style.color="var(--red)";
   }
   $("mConfirm").classList.add("hide");$("mDone").classList.remove("hide");
-  clearSession();renderQ();calc();renderHR();
+  clearSession();renderQ();calc();
 };
 $("dCsv").onclick=function(){
   var head="Tarikh,Nama,Jabatan,Topik,Jenis,Penyampai,Minit,Jam,Kadar RM sejam,Kos RM,Cara Apply";
@@ -530,84 +480,10 @@ $("dCsv").onclick=function(){
 $("dClose").onclick=function(){$("veil").classList.remove("on");};
 
 /* ---------- HR ---------- */
-$("saveRates").onclick=async function(){
-  Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(i){
-    DB.rates[i.dataset.r]=+i.value||0;});
-  queue.forEach(function(q){q.rate=DB.rates[q.pen]||0;q.cost=+(q.rate*q.hrs).toFixed(2);});
-  var ok=await saveDB();
-  showStore();calc();renderQ();
-  $("rateMsg").textContent=ok?("Kadar disimpan pada "+new Date().toLocaleTimeString("en-GB")+". Log lama kekal pada kadar asal.")
-    :"GAGAL disimpan. Kadar hanya aktif selama tetingkap ini dibuka.";
-  $("rateMsg").style.color=ok?"var(--green)":"var(--red)";
-};
-$("resetRates").onclick=function(){
-  Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(i){i.value=0;});
-  $("rateMsg").textContent="Semua medan ditetapkan 0. Tekan Simpan kadar untuk sahkan.";
-  $("rateMsg").style.color="var(--muted)";
-};
-function renderHR(){
-  var by={};
-  DB.logs.forEach(function(l){
-    if(!by[l.name])by[l.name]={c:0,h:0,n:0,dept:l.dept};
-    by[l.name].c+=+l.cost||0;by[l.name].h+=+l.hrs||0;by[l.name].n++;});
-  var rows=Object.keys(by).map(function(k){return [k,by[k]];}).sort(function(a,b){return b[1].c-a[1].c;});
-  $("tStaff").querySelector("tbody").innerHTML=rows.length?
-    '<tr><th>Nama</th><th>Jabatan</th><th class="num">Sesi</th><th class="num">Jam</th><th class="num">Kos (RM)</th></tr>'+
-    rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+(esc(r[1].dept)||"—")+'</td><td class="num">'+r[1].n+
-      '</td><td class="num">'+r[1].h.toFixed(1)+'</td><td class="num">'+Math.round(r[1].c).toLocaleString()+'</td></tr>';}).join("")
-    :'<tr><td class="empty">Tiada rekod.</td></tr>';
-  var ls=DB.logs.slice().sort(function(a,b){
-    return String(b.date).localeCompare(String(a.date))||(b.ts-a.ts);});
-  $("tLogs").querySelector("tbody").innerHTML=ls.length?ls.map(function(l){
-    return '<tr><td>'+esc(l.date)+'</td><td>'+esc(l.name)+'</td><td>'+esc(l.topic)+
-      '<div class="mini">→ '+esc(l.apply)+'</div></td><td><span class="tag">'+esc(String(l.jenis).split(" ")[0])+
-      '</span></td><td>'+esc(l.pen)+'</td><td class="num">'+l.mins+'m</td><td class="num">'+(l.rate||0)+
-      '</td><td class="num">'+Math.round(l.cost).toLocaleString()+
-      '</td><td><button class="gh" data-del="'+l.ts+'" style="padding:2px 7px">✕</button></td></tr>';}).join("")
-    :'<tr><td colspan="9" class="empty">Belum ada log.</td></tr>';
-}
-$("tLogs").onclick=async function(e){
-  var b=e.target.closest("[data-del]");if(!b)return;
-  if(!confirm("Padam log ini?"))return;
-  DB.logs=DB.logs.filter(function(l){return String(l.ts)!==b.dataset.del;});
-  await saveDB();renderHR();calc();
-};
-$("btnExport").onclick=function(){
-  var head="Tarikh,Nama,Jabatan,Topik,Jenis,Penyampai,Minit,Jam,Kadar RM sejam,Kos RM,Cara Apply";
-  var body=DB.logs.map(function(l){
-    return [l.date,l.name,l.dept,l.topic,l.jenis,l.pen,l.mins,l.hrs,l.rate,l.cost,l.apply]
-      .map(function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}).join(",");});
-  var csv=[head].concat(body).join("\n");
-  navigator.clipboard.writeText(csv).then(function(){
-    $("btnExport").textContent="Disalin ✓";
-    setTimeout(function(){$("btnExport").textContent="Salin data (CSV)";},1800);});
-};
-$("btnBackup").onclick=function(){
-  var blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="log-latihan-ikonik-"+new Date().toISOString().slice(0,10)+".json";
-  a.click();URL.revokeObjectURL(a.href);
-};
-$("btnRestore").onclick=function(){$("fileRestore").click();};
-$("fileRestore").onchange=function(e){
-  var f=e.target.files[0];if(!f)return;
-  var fr=new FileReader();
-  fr.onload=async function(){
-    try{
-      var d=JSON.parse(fr.result);
-      DB.rates=Object.assign({},DEF_RATES,d.rates||{});
-      DB.logs=Array.isArray(d.logs)?d.logs:[];
-      await saveDB();paintRates();renderHR();calc();showStore();
-      $("rateMsg").textContent="Sandaran dipulihkan.";$("rateMsg").style.color="var(--green)";
-    }catch(err){alert("Fail sandaran tidak sah.");}
-  };
-  fr.readAsText(f);e.target.value="";
-};
 
 /* ---------- mula ---------- */
 (async function(){
   await loadDB();
-  build();showStore();renderQ();calc();renderHR();
+  build();renderQ();calc();
 })();
 </script>
