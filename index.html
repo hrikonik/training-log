@@ -143,12 +143,17 @@ details.hr[open]>summary{border-bottom:1px solid var(--line);padding-bottom:8px;
         <div class="row3" style="margin-bottom:0">
           <div><label class="f">Tarikh <span class="req">*</span></label><input type="date" id="fDate"></div>
           <div><label class="f">Nama Staf <span class="req">*</span></label><input type="text" id="fName" placeholder="Nama penuh" autocomplete="off"></div>
-          <div><label class="f">Jabatan</label>
+          <div><label class="f">Jabatan <span class="req">*</span></label>
             <select id="fDept">
               <option value="">— Pilih —</option>
-              <option>Nursing</option><option>Optometry</option><option>Front Desk</option>
-              <option>Marketing</option><option>Admin / Account</option><option>HR</option>
-              <option>Aesthetic / Beauty</option><option>Lain-lain</option>
+              <option>CUSTOMER SERVICE</option>
+              <option>ACCOUNT / FINANCE</option>
+              <option>CLINICAL</option>
+              <option>OPTOMETRY</option>
+              <option>CREATIVE</option>
+              <option>AESTHETIC</option>
+              <option>HR</option>
+              <option>LAIN-LAIN</option>
             </select>
           </div>
         </div>
@@ -347,7 +352,8 @@ function mine(name){var s=slug(name);if(!s)return [];
   return DB.logs.filter(function(l){return slug(l.name)===s;});}
 function sum(ls){return ls.reduce(function(a,l){return{c:a.c+(+l.cost||0),h:a.h+(+l.hrs||0)};},{c:0,h:0});}
 function ready(){
-  return !!($("fDate").value&&$("fName").value.trim()&&$("fTopic").value.trim()
+  return !!($("fDate").value&&$("fName").value.trim()&&$("fDept").value
+    &&$("fTopic").value.trim()
     &&sel.jenis!==null&&sel.penyampai!==null&&sel.dur!==null
     &&$("fApply").value.trim().length>=15);
 }
@@ -355,6 +361,7 @@ function whatsMissing(){
   var m=[],a=$("fApply").value.trim();
   if(!$("fDate").value)m.push({t:"Tarikh",el:"fDate"});
   if(!$("fName").value.trim())m.push({t:"Nama Staf",el:"fName"});
+  if(!$("fDept").value)m.push({t:"Jabatan",el:"fDept"});
   if(!$("fTopic").value.trim())m.push({t:"Topik / Tajuk Latihan",el:"fTopic"});
   if(sel.jenis===null)m.push({t:"Jenis",el:"jenisBox"});
   if(sel.penyampai===null)m.push({t:"Penyampai",el:"penyampaiBox"});
@@ -371,7 +378,7 @@ function showMissing(){
     +m.map(function(x){return "<li>"+x.t+"</li>";}).join("")+"</ul>";
 }
 function flagFields(){
-  ["fDate","fName","fTopic","fApply"].forEach(function(id){$(id).classList.remove("bad");});
+  ["fDate","fName","fDept","fTopic","fApply"].forEach(function(id){$(id).classList.remove("bad");});
   ["jenisBox","penyampaiBox","durBox"].forEach(function(id){$(id).classList.remove("badbox");});
   var m=whatsMissing();
   m.forEach(function(x){
@@ -389,7 +396,7 @@ function calc(){
   $("liveCost").textContent=c?rm(c.total):"RM 0";
   $("liveBatch").textContent=rm(q.c);
   if(ready()){
-    ["fDate","fName","fTopic","fApply"].forEach(function(id){$(id).classList.remove("bad");});
+    ["fDate","fName","fDept","fTopic","fApply"].forEach(function(id){$(id).classList.remove("bad");});
     ["jenisBox","penyampaiBox","durBox"].forEach(function(id){$(id).classList.remove("badbox");});
   }
   showMissing();
